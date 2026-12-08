@@ -29,7 +29,9 @@
     "step": {
       "init": {
         "title": "Freifunk Monitor options",
+        "description": "Select which nodes should be monitored. Changes take effect after saving.",
         "data": {
+          "selected_nodes": "Monitored nodes",
           "scan_interval": "Polling interval (minutes)"
         }
       }
