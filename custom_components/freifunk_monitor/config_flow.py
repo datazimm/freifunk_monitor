@@ -121,11 +121,15 @@ class FreifunkOptionsFlow(config_entries.OptionsFlow):
             registry = er.async_get(self.hass)
             all_node_ids = set(self.hass.data[DOMAIN][self.config_entry.entry_id].data)
             for node_id in all_node_ids - selected:
-                prefix = f"{self.config_entry.entry_id}_{node_id}_"
+                stale_unique_ids = {
+                    f"{self.config_entry.entry_id}_{node_id}_clients",
+                    f"{self.config_entry.entry_id}_{node_id}_online",
+                    f"{self.config_entry.entry_id}_{node_id}_location",
+                }
                 for entity_entry in er.async_entries_for_config_entry(
                     registry, self.config_entry.entry_id
                 ):
-                    if entity_entry.unique_id.startswith(prefix):
+                    if entity_entry.unique_id in stale_unique_ids:
                         registry.async_remove(entity_entry.entity_id)
 
             return self.async_create_entry(
