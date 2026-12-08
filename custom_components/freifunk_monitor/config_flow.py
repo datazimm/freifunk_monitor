@@ -5,7 +5,6 @@ from __future__ import annotations
 import voluptuous as vol
 
 from homeassistant import config_entries
-from homeassistant.const import CONF_URL
 from homeassistant.core import callback
 from homeassistant.helpers import aiohttp_client, selector
 
@@ -87,14 +86,12 @@ class FreifunkMonitorConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(config_entry):
-        return FreifunkOptionsFlow(config_entry)
+        """Create the options flow."""
+        return FreifunkOptionsFlow()
 
 
 class FreifunkOptionsFlow(config_entries.OptionsFlow):
     """Manage polling and selected nodes."""
-
-    def __init__(self, config_entry):
-        self.config_entry = config_entry
 
     async def async_step_init(self, user_input=None):
         if user_input is not None:
