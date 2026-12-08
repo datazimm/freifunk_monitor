@@ -39,6 +39,7 @@ You can add multiple communities by adding the integration again. Each community
 The integration accepts a JSON document with a top-level `nodes` array. Legacy entries may wrap details in `node.nodeinfo`, `node.flags`, and `node.statistics`. Compact Meshviewer entries may instead use flat fields such as `node_id`, `hostname`, `is_online`, `clients`, `location.latitude/longitude`, and `firmware.release`.
 
 Sample:
+
 <img width="558" height="388" alt="grafik" src="https://github.com/user-attachments/assets/9e1c2f4b-022e-4639-aed5-8b1da4f5b7ad" />
 
 
