@@ -68,7 +68,11 @@ class FreifunkMonitorConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             )
 
         choices = {
-            node["id"]: f'{node["hostname"]} ({node["id"]})'
+            node["id"]: (
+                f'{node["city"]} · {node["hostname"]} ({node["id"]})'
+                if node.get("city")
+                else f'{node["hostname"]} ({node["id"]})'
+            )
             for node in self._nodes
         }
         schema = vol.Schema({
