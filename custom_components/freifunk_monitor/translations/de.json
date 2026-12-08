@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Freifunk-Community",
+        "description": "Füge eine Community mit einer Meshviewer-kompatiblen nodes.json- oder meshviewer.json-Adresse hinzu.",
+        "data": {
+          "community_name": "Name der Community",
+          "nodes_url": "Öffentliche Meshviewer-URL"
+        }
+      },
+      "select_nodes": {
+        "title": "Knoten auswählen",
+        "description": "Wähle die Knoten aus, für die Home-Assistant-Entitäten erstellt werden sollen.",
+        "data": {
+          "selected_nodes": "Knoten"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Die Knotenliste konnte nicht abgerufen oder gelesen werden.",
+      "no_nodes": "Unter dieser Adresse wurden keine Knoten gefunden."
+    },
+    "abort": {
+      "already_configured": "Diese Community-Adresse ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Freifunk-Monitor-Einstellungen",
+        "description": "Wähle aus, welche Knoten überwacht werden sollen. Die Änderungen werden nach dem Speichern übernommen.",
+        "data": {
+          "selected_nodes": "Zu überwachende Knoten",
+          "scan_interval": "Aktualisierungsintervall (Minuten)"
+        }
+      }
+    }
+  }
+}
