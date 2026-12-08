@@ -2,11 +2,11 @@
 
 Home Assistant custom integration for monitoring selected Freifunk nodes across multiple communities.
 
-> **Early development:** this first version is a foundation. It supports communities that publish a Meshviewer-compatible `nodes.json` endpoint. Community-directory discovery and additional API adapters are planned.
+> **Early development:** this version supports both legacy `nodes.json` and compact `meshviewer.json` endpoints (including the format published by Freifunk Aachen). Community-directory discovery and additional API adapters are planned.
 
 ## Features
 
-- Configure multiple Freifunk communities by name and public `nodes.json` URL.
+- Configure multiple Freifunk communities by name and public `nodes.json` or `meshviewer.json` URL.
 - Fetch node inventories and select individual nodes by hostname / node ID.
 - Create availability and client-count sensors for selected nodes.
 - Publish GPS-based device tracker entities for Home Assistant's map, plus coordinates and community metadata on sensors.
@@ -36,7 +36,7 @@ You can add multiple communities by adding the integration again. Each community
 
 ## Supported node data
 
-The integration currently expects a Meshviewer-style JSON document with a top-level `nodes` array. Each entry should contain `node.nodeinfo.node_id`, `node.nodeinfo.hostname`, optional `node.nodeinfo.location.latitude/longitude`, `node.flags.online`, and optional `node.statistics.clients`.
+The integration accepts a JSON document with a top-level `nodes` array. Legacy entries may wrap details in `node.nodeinfo`, `node.flags`, and `node.statistics`. Compact Meshviewer entries may instead use flat fields such as `node_id`, `hostname`, `is_online`, `clients`, `location.latitude/longitude`, and `firmware.release`.
 
 ## Development
 
