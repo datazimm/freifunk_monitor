@@ -6,7 +6,7 @@ import voluptuous as vol
 
 from homeassistant import config_entries
 from homeassistant.core import callback
-from homeassistant.helpers import aiohttp_client, selector
+from homeassistant.helpers import aiohttp_client, entity_registry as er, selector
 
 from .api import FreifunkApiError, MeshviewerClient, validate_nodes_url
 from .const import (
@@ -115,13 +115,32 @@ class FreifunkOptionsFlow(config_entries.OptionsFlow):
 
     async def async_step_init(self, user_input=None):
         if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
+            # Remove registry entries for nodes that the user explicitly deselected.
+            # Otherwise Home Assistant can keep showing stale entities as unavailable.
+            selected = set(user_input.get(CONF_SELECTED_NODES, []))
+            registry = er.async_get(self.hass)
+            all_node_ids = set(self.hass.data[DOMAIN][self.config_entry.entry_id].data)
+            for node_id in all_node_ids - selected:
+                prefix = f"{self.config_entry.entry_id}_{node_id}_"
+                for entity_entry in er.async_entries_for_config_entry(
+                    registry, self.config_entry.entry_id
+                ):
+                    if entity_entry.unique_id.startswith(prefix):
+                        registry.async_remove(entity_entry.entity_id)
+
+            return self.async_create_entry(
+                title="",
+                data={
+                    CONF_SELECTED_NODES: list(selected),
+                    CONF_SCAN_INTERVAL: user_input[CONF_SCAN_INTERVAL],
+                },
+            )
 
         current = self.config_entry.options
         coordinator = self.hass.data[DOMAIN][self.config_entry.entry_id]
         choices = _node_choices(coordinator.data)
         schema = vol.Schema({
-            vol.Required(
+            vol.Optional(
                 CONF_SELECTED_NODES,
                 default=current.get(CONF_SELECTED_NODES, list(coordinator.data)),
             ): selector.SelectSelector(
