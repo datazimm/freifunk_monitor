@@ -1,0 +1,38 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Freifunk community",
+        "description": "Add a community that publishes a Meshviewer-compatible nodes.json endpoint.",
+        "data": {
+          "community_name": "Community name",
+          "nodes_url": "Public nodes.json URL"
+        }
+      },
+      "select_nodes": {
+        "title": "Select nodes",
+        "description": "Choose the nodes to create Home Assistant entities for.",
+        "data": {
+          "selected_nodes": "Nodes"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not retrieve or parse the community node list.",
+      "no_nodes": "No nodes were found at this endpoint."
+    },
+    "abort": {
+      "already_configured": "This community endpoint is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Freifunk Monitor options",
+        "data": {
+          "scan_interval": "Polling interval (minutes)"
+        }
+      }
+    }
+  }
+}
