@@ -3,13 +3,10 @@
 from __future__ import annotations
 
 import asyncio
-import logging
 from typing import Any
 from urllib.parse import urlparse
 
 import aiohttp
-
-_LOGGER = logging.getLogger(__name__)
 
 
 class FreifunkApiError(Exception):
@@ -53,6 +50,9 @@ class MeshviewerClient:
             location = info.get("location") if isinstance(info.get("location"), dict) else {}
             flags = node.get("flags") if isinstance(node.get("flags"), dict) else {}
             stats = node.get("statistics") if isinstance(node.get("statistics"), dict) else {}
+            software = info.get("software") if isinstance(info.get("software"), dict) else {}
+            firmware = software.get("firmware")
+            firmware_name = firmware.get("name") if isinstance(firmware, dict) else None
             node_id = info.get("node_id") or item.get("id")
             hostname = info.get("hostname") or item.get("hostname") or node_id
             if not node_id:
@@ -64,9 +64,9 @@ class MeshviewerClient:
                 "clients": stats.get("clients"),
                 "latitude": location.get("latitude"),
                 "longitude": location.get("longitude"),
+                "city": location.get("city"),
                 "last_seen": node.get("lastseen") or node.get("last_seen"),
                 "hardware": info.get("hardware"),
-                "firmware": (info.get("software") or {}).get("firmware", {}).get("name")
-                if isinstance(info.get("software"), dict) else None,
+                "firmware": firmware_name,
             })
         return nodes
