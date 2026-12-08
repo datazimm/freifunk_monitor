@@ -1,11 +1,13 @@
 {
   "domain": "freifunk_monitor",
   "name": "Freifunk Monitor",
-  "codeowners": ["@datazimm"],
+  "codeowners": [
+    "@datazimm"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/datazimm/freifunk_monitor",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/datazimm/freifunk_monitor/issues",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.9.3"
 }
