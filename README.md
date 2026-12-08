@@ -9,7 +9,7 @@ Home Assistant custom integration for monitoring selected Freifunk nodes across 
 - Configure multiple Freifunk communities by name and public `nodes.json` URL.
 - Fetch node inventories and select individual nodes by hostname / node ID.
 - Create availability and client-count sensors for selected nodes.
-- Expose coordinates and community metadata as sensor attributes for Home Assistant's map and dashboards.
+- Publish GPS-based device tracker entities for Home Assistant's map, plus coordinates and community metadata on sensors.
 - Poll every 5 minutes by default (configurable).
 
 ## Installation
@@ -30,7 +30,7 @@ Copy `custom_components/freifunk_monitor` into your Home Assistant `config/custo
 1. Go to **Settings → Devices & services → Add integration**.
 2. Search for **Freifunk Monitor**.
 3. Enter a community name and its public Meshviewer `nodes.json` URL.
-4. Select the nodes you want to monitor.
+4. Search the node selector by city or hostname and select the nodes you want to monitor. Nodes with published coordinates also appear as map entities.
 
 You can add multiple communities by adding the integration again. Each community is configured independently.
 
