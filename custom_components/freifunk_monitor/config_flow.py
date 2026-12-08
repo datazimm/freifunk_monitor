@@ -21,6 +21,21 @@ from .const import (
 )
 
 
+def _node_choices(nodes):
+    """Build readable selector labels for nodes."""
+    return [
+        {
+            "value": node_id,
+            "label": (
+                f"{node.get('city')} · {node.get('hostname')} ({node_id})"
+                if node.get("city")
+                else f"{node.get('hostname', node_id)} ({node_id})"
+            ),
+        }
+        for node_id, node in nodes.items()
+    ]
+
+
 class FreifunkMonitorConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow."""
 
@@ -76,9 +91,14 @@ class FreifunkMonitorConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         }
         schema = vol.Schema({
             vol.Required(CONF_SELECTED_NODES): selector.SelectSelector(
-                selector.SelectSelectorConfig(options=[
-                    {"value": key, "label": label} for key, label in choices.items()
-                ], multiple=True, mode=selector.SelectSelectorMode.DROPDOWN)
+                selector.SelectSelectorConfig(
+                    options=[
+                        {"value": key, "label": label}
+                        for key, label in choices.items()
+                    ],
+                    multiple=True,
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
             )
         })
         return self.async_show_form(step_id="select_nodes", data_schema=schema)
@@ -98,10 +118,25 @@ class FreifunkOptionsFlow(config_entries.OptionsFlow):
             return self.async_create_entry(title="", data=user_input)
 
         current = self.config_entry.options
+        coordinator = self.hass.data[DOMAIN][self.config_entry.entry_id]
+        choices = _node_choices(coordinator.data)
         schema = vol.Schema({
+            vol.Required(
+                CONF_SELECTED_NODES,
+                default=current.get(CONF_SELECTED_NODES, list(coordinator.data)),
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=choices,
+                    multiple=True,
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
+            ),
             vol.Required(
                 CONF_SCAN_INTERVAL,
                 default=current.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
-            ): vol.All(vol.Coerce(int), vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL))
+            ): vol.All(
+                vol.Coerce(int),
+                vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL),
+            ),
         })
         return self.async_show_form(step_id="init", data_schema=schema)
