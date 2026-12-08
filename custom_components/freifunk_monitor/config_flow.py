@@ -6,7 +6,12 @@ import voluptuous as vol
 
 from homeassistant import config_entries
 from homeassistant.core import callback
-from homeassistant.helpers import aiohttp_client, entity_registry as er, selector
+from homeassistant.helpers import (
+    aiohttp_client,
+    device_registry as dr,
+    entity_registry as er,
+    selector,
+)
 
 from .api import FreifunkApiError, MeshviewerClient, validate_nodes_url
 from .const import (
@@ -115,22 +120,39 @@ class FreifunkOptionsFlow(config_entries.OptionsFlow):
 
     async def async_step_init(self, user_input=None):
         if user_input is not None:
-            # Remove registry entries for nodes that the user explicitly deselected.
-            # Otherwise Home Assistant can keep showing stale entities as unavailable.
             selected = set(user_input.get(CONF_SELECTED_NODES, []))
-            registry = er.async_get(self.hass)
-            all_node_ids = set(self.hass.data[DOMAIN][self.config_entry.entry_id].data)
+            entry_id = self.config_entry.entry_id
+            entity_registry = er.async_get(self.hass)
+            device_registry = dr.async_get(self.hass)
+            coordinator = self.hass.data[DOMAIN][entry_id]
+            all_node_ids = set(coordinator.data)
+
+            # Remove entities and devices for every node that was deselected.
             for node_id in all_node_ids - selected:
+                node_identifier = f"{entry_id}_{node_id}"
                 stale_unique_ids = {
-                    f"{self.config_entry.entry_id}_{node_id}_clients",
-                    f"{self.config_entry.entry_id}_{node_id}_online",
-                    f"{self.config_entry.entry_id}_{node_id}_location",
+                    f"{node_identifier}_clients",
+                    f"{node_identifier}_online",
+                    f"{node_identifier}_location",
                 }
+                device_ids = set()
+
                 for entity_entry in er.async_entries_for_config_entry(
-                    registry, self.config_entry.entry_id
+                    entity_registry, entry_id
                 ):
                     if entity_entry.unique_id in stale_unique_ids:
-                        registry.async_remove(entity_entry.entity_id)
+                        if entity_entry.device_id:
+                            device_ids.add(entity_entry.device_id)
+                        entity_registry.async_remove(entity_entry.entity_id)
+
+                device = device_registry.async_get_device(
+                    identifiers={(DOMAIN, node_identifier)}
+                )
+                if device is not None:
+                    device_ids.add(device.id)
+
+                for device_id in device_ids:
+                    device_registry.async_remove_device(device_id)
 
             return self.async_create_entry(
                 title="",
